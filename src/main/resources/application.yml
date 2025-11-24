@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: rest-framework-api
+
+server:
+  port: 8080
+
+# Resilience4j Circuit Breaker Configuration
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        # Number of calls to calculate failure rate
+        slidingWindowSize: 10
+        # Type of sliding window (COUNT_BASED or TIME_BASED)
+        slidingWindowType: COUNT_BASED
+        # Minimum number of calls before circuit breaker can calculate error rate
+        minimumNumberOfCalls: 5
+        # Failure rate threshold percentage to open the circuit
+        failureRateThreshold: 50
+        # Time the circuit breaker stays open before transitioning to half-open
+        waitDurationInOpenState: 10s
+        # Number of permitted calls in half-open state
+        permittedNumberOfCallsInHalfOpenState: 3
+        # Automatically transition from open to half-open
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        # Record exceptions as failures
+        recordExceptions:
+          - java.lang.Exception
+        # Ignore specific exceptions
+        ignoreExceptions:
+          - java.lang.IllegalArgumentException
+
+    instances:
+      externalService:
+        baseConfig: default
+        failureRateThreshold: 60
+        waitDurationInOpenState: 5s
+
+      paymentService:
+        baseConfig: default
+        failureRateThreshold: 40
+        waitDurationInOpenState: 15s
+
+  # Retry Configuration (optional, works well with Circuit Breaker)
+  retry:
+    configs:
+      default:
+        maxAttempts: 3
+        waitDuration: 1s
+        retryExceptions:
+          - java.io.IOException
+    instances:
+      externalService:
+        baseConfig: default
+
+# Actuator endpoints for monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,circuitbreakers,circuitbreakerevents
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+
+# Logging
+logging:
+  level:
+    io.github.resilience4j: DEBUG
+    com.example: DEBUG

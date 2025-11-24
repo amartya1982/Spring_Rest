@@ -1,0 +1,28 @@
+<configuration debug="false">
+
+    <property name="SPLUNK_HEC_URL" value="${splunk.hec.url:-}"/>
+    <property name="SPLUNK_HEC_TOKEN" value="${splunk.hec.token:-}"/>
+    <property name="SPLUNK_HEC_INDEX" value="${splunk.hec.index:-main}"/>
+    <property name="SPLUNK_HEC_SOURCE" value="${splunk.hec.source:-rest-framework-api}"/>
+    <property name="SPLUNK_HEC_SOURCETYPE" value="${splunk.hec.sourcetype:-_json}"/>
+
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{requestId}] %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="SPLUNK" class="com.example.demo.logging.SplunkHECLogbackAppender">
+        <url>${SPLUNK_HEC_URL}</url>
+        <token>${SPLUNK_HEC_TOKEN}</token>
+        <index>${SPLUNK_HEC_INDEX}</index>
+        <source>${SPLUNK_HEC_SOURCE}</source>
+        <sourcetype>${SPLUNK_HEC_SOURCETYPE}</sourcetype>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="SPLUNK"/>
+    </root>
+
+</configuration>

@@ -1,0 +1,167 @@
+openapi: 3.0.3
+info:
+  title: Rest Framework API
+  version: 1.0.0
+  description: |-
+    Demo REST API with a simple circuit-breaker-protected external service, payment endpoint, and circuit breaker management endpoints.
+servers:
+  - url: http://localhost:8080/api
+paths:
+  /external/{input}:
+    get:
+      summary: Call external service
+      parameters:
+        - name: input
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success response from external service or fallback
+          content:
+            application/json:
+              schema:
+                type: string
+        '503':
+          description: Service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /external/controlled:
+    get:
+      summary: Call external service with controlled failure
+      parameters:
+        - name: shouldFail
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Success or fallback
+          content:
+            application/json:
+              schema:
+                type: string
+        '503':
+          description: Service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /external/slow/{input}:
+    get:
+      summary: Call slow external service
+      parameters:
+        - name: input
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Slow service response or fallback
+          content:
+            application/json:
+              schema:
+                type: string
+        '504':
+          description: Gateway timeout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /payment:
+    post:
+      summary: Process a payment
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: amount
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
+        - name: currency
+          in: query
+          schema:
+            type: string
+            default: USD
+      responses:
+        '200':
+          description: Payment processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+  /circuit-breaker/status:
+    get:
+      summary: Get circuit breaker status
+      parameters:
+        - name: serviceName
+          in: query
+          schema:
+            type: string
+            default: externalService
+      responses:
+        '200':
+          description: Circuit breaker status
+          content:
+            application/json:
+              schema:
+                type: object
+  /circuit-breaker/reset:
+    post:
+      summary: Reset circuit breaker
+      parameters:
+        - name: serviceName
+          in: query
+          schema:
+            type: string
+            default: externalService
+      responses:
+        '200':
+          description: Reset confirmation
+          content:
+            text/plain: {}
+  /circuit-breaker/open:
+    post:
+      summary: Transition circuit breaker to open
+      parameters:
+        - name: serviceName
+          in: query
+          schema:
+            type: string
+            default: externalService
+      responses:
+        '200':
+          description: Transition confirmation
+          content:
+            text/plain: {}
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    PaymentResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        transactionId:
+          type: string
+

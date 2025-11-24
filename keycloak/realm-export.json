@@ -1,0 +1,44 @@
+{
+  "realm": "demo-realm",
+  "enabled": true,
+  "clients": [
+    {
+      "clientId": "demo-client",
+      "enabled": true,
+      "redirectUris": [
+        "http://localhost:8080/*",
+        "http://localhost:8080/swagger-ui/oauth2-redirect.html"
+      ],
+      "publicClient": false,
+      "secret": "demo-secret",
+      "protocol": "openid-connect",
+      "attributes": {
+        "post.logout.redirect.uris": "*"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        { "type": "password", "value": "password" }
+      ],
+      "realmRoles": [ "user" ]
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        { "type": "password", "value": "admin" }
+      ],
+      "realmRoles": [ "admin" ]
+    }
+  ],
+  "roles": {
+    "realm": ["user", "admin"]
+  }
+}
+
